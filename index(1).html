@@ -1,0 +1,1261 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="BFIT">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0d1035">
+<title>BFIT — Atleta</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --blue:#2B3FD4; --blue-d:#1a2699; --blue-dd:#0e1660; --blue-l:#4d65f0;
+  --orange:#F5720A; --orange-d:#c45800; --orange-dim:rgba(245,114,10,.15); --orange-glow:rgba(245,114,10,.3);
+  --blue-dim:rgba(43,63,212,.18);
+  --white:#fff; --gray:rgba(255,255,255,.5); --gray2:rgba(255,255,255,.18); --gray3:rgba(255,255,255,.07);
+  --bg:#0d1035; --card:rgba(255,255,255,.07); --card-b:rgba(255,255,255,.1);
+  --green:#22d98a; --red:#ff4a5e; --yellow:#ffd166;
+  --r:18px; --rsm:12px;
+  --safe-t:env(safe-area-inset-top,44px); --safe-b:env(safe-area-inset-bottom,20px);
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:var(--bg);color:var(--white);font-family:'Outfit',sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+
+/* ── DESKTOP WRAPPER ── */
+body{display:flex;justify-content:center;align-items:flex-start;min-height:100vh;padding:0}
+body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse 70% 50% at 80% 0%,rgba(43,63,212,.5),transparent 60%),radial-gradient(ellipse 50% 40% at 10% 90%,rgba(245,114,10,.18),transparent 55%),var(--bg);pointer-events:none;z-index:0}
+
+.app{display:flex;flex-direction:column;width:100%;max-width:430px;min-height:100vh;height:100dvh;position:relative;overflow:hidden;z-index:1}
+
+/* On larger screens show as phone mockup */
+@media(min-width:500px){
+  body{align-items:center;padding:20px 0;background:#080c28}
+  .app{height:calc(100vh - 40px);max-height:900px;border-radius:44px;border:2px solid rgba(255,255,255,.1);box-shadow:0 40px 100px rgba(0,0,0,.8),0 0 0 1px rgba(255,255,255,.05),inset 0 0 0 1px rgba(255,255,255,.03)}
+  .app::after{content:'';position:absolute;top:0;left:50%;transform:translateX(-50%);width:120px;height:6px;background:rgba(255,255,255,.15);border-radius:0 0 6px 6px;z-index:20}
+  .hdr{padding-top:28px}
+  .bnav{border-radius:0 0 42px 42px;padding-bottom:28px}
+}
+
+@media(max-width:499px){
+  .app{height:100vh;height:100dvh;border-radius:0}
+  .hdr{padding-top:calc(var(--safe-t) + 10px)}
+}
+
+/* HEADER */
+.hdr{position:relative;z-index:10;padding:calc(var(--safe-t) + 10px) 18px 10px;display:flex;justify-content:space-between;align-items:center;flex-shrink:0}
+.logo{display:flex;align-items:center;gap:10px}
+.logo-c{width:40px;height:40px;border-radius:50%;background:var(--blue);border:2.5px solid var(--orange);display:flex;align-items:center;justify-content:center;font-family:'Bebas Neue',sans-serif;font-size:15px;box-shadow:0 0 16px var(--orange-glow)}
+.logo-t .lt1{font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:3px}
+.logo-t .lt2{font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--orange);font-weight:700}
+.hdr-r{display:flex;gap:12px;align-items:center}
+.notif-btn{position:relative;width:38px;height:38px;background:var(--card);border:1px solid var(--card-b);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:18px;cursor:pointer}
+.notif-dot{position:absolute;top:7px;right:7px;width:7px;height:7px;background:var(--orange);border-radius:50%;border:1.5px solid var(--bg)}
+.ava{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--blue-l),var(--blue-d));border:2px solid var(--orange);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;cursor:pointer}
+
+/* CONTENT */
+.content{flex:1;overflow-y:auto;overflow-x:hidden;position:relative;z-index:5;-webkit-overflow-scrolling:touch;padding-bottom:10px;scroll-behavior:smooth}
+.content::-webkit-scrollbar{display:none}
+@media(min-width:500px){.content::-webkit-scrollbar{display:block;width:4px}.content::-webkit-scrollbar-track{background:transparent}.content::-webkit-scrollbar-thumb{background:rgba(255,255,255,.1);border-radius:2px}}
+
+/* SCREENS */
+.scr{display:none}
+.scr.active{display:block;animation:fup .22s ease}
+@keyframes fup{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+
+/* BOTTOM NAV */
+.bnav{position:relative;z-index:10;background:rgba(13,16,53,.97);backdrop-filter:blur(20px);border-top:1px solid var(--card-b);display:flex;padding:8px 0 calc(var(--safe-b) + 2px);flex-shrink:0}
+.ni{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;padding:5px 0;transition:all .15s}
+.ni .ico{font-size:22px;transition:transform .15s}
+.ni .lbl{font-size:10px;font-weight:700;letter-spacing:.5px;color:var(--gray);transition:color .15s}
+.ni.active .lbl{color:var(--orange)}
+.ni.active .ico{transform:scale(1.15)}
+.ni:active .ico{transform:scale(.88)}
+
+/* SHARED */
+.stitle{padding:6px 18px 14px}
+.stitle h1{font-family:'Bebas Neue',sans-serif;font-size:34px;letter-spacing:2px;line-height:1}
+.stitle p{font-size:12px;color:var(--gray);margin-top:3px}
+.sec{display:flex;justify-content:space-between;align-items:center;padding:12px 18px 8px}
+.sec-lbl{font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--gray)}
+.sec-act{font-size:12px;font-weight:600;color:var(--orange);cursor:pointer}
+.gcard{margin:0 16px 12px;background:var(--card);border:1px solid var(--card-b);border-radius:var(--r);overflow:hidden}
+.tag{display:inline-flex;align-items:center;gap:3px;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:700}
+.to{background:var(--orange-dim);color:var(--orange)}
+.tg{background:rgba(34,217,138,.12);color:var(--green)}
+.tr{background:rgba(255,74,94,.12);color:var(--red)}
+.tb{background:var(--blue-dim);color:#8899ff}
+.tgr{background:var(--gray3);color:var(--gray)}
+.btn-o{padding:11px 20px;background:var(--orange);color:#fff;border:none;border-radius:var(--rsm);font-family:'Outfit',sans-serif;font-weight:700;font-size:14px;cursor:pointer;box-shadow:0 4px 16px var(--orange-glow);transition:all .15s;width:100%}
+.btn-o:active{transform:scale(.97);opacity:.9}
+.btn-ghost{padding:10px 20px;background:none;color:#fff;border:1px solid var(--card-b);border-radius:var(--rsm);font-family:'Outfit',sans-serif;font-weight:600;font-size:14px;cursor:pointer;width:100%;transition:all .15s}
+.btn-ghost:active{background:var(--card)}
+.divrow{display:flex;gap:10px;padding:0 16px;margin-bottom:12px}
+.divrow .btn-o,.divrow .btn-ghost{margin:0}
+
+/* TOAST */
+.toast{position:fixed;bottom:calc(var(--safe-b) + 90px);left:50%;transform:translateX(-50%) translateY(20px);background:#fff;color:#0d1035;padding:12px 22px;border-radius:30px;font-weight:700;font-size:14px;z-index:9999;opacity:0;transition:all .3s;pointer-events:none;white-space:nowrap;box-shadow:0 8px 30px rgba(0,0,0,.4)}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+@media(min-width:500px){.toast{bottom:120px}}
+
+/* MODAL OVERLAY */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:200;display:none;align-items:flex-end;backdrop-filter:blur(4px);justify-content:center}
+@media(min-width:500px){.overlay{align-items:center}}
+.overlay.show{display:flex;animation:fadein .2s ease}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+.sheet{background:linear-gradient(180deg,#1a2060,#0d1035);border-radius:24px 24px 0 0;padding:20px;width:100%;max-height:85vh;overflow-y:auto;animation:slideup .25s ease}
+@media(min-width:500px){.sheet{border-radius:24px;max-width:420px;max-height:80vh;animation:fadein .2s ease}}
+@keyframes slideup{from{transform:translateY(30px)}to{transform:translateY(0)}}
+.sheet-handle{width:40px;height:4px;background:var(--gray2);border-radius:2px;margin:0 auto 18px}
+.sheet-title{font-family:'Bebas Neue',sans-serif;font-size:28px;letter-spacing:2px;margin-bottom:4px}
+.sheet-sub{font-size:13px;color:var(--gray);margin-bottom:20px}
+
+/* ══════ HOME ══════ */
+.greet{padding:2px 18px 14px}
+.greet .g1{font-size:14px;color:var(--gray)}
+.greet .g2{font-family:'Bebas Neue',sans-serif;font-size:38px;letter-spacing:2px;line-height:1;margin:2px 0 6px}
+.greet .g3{display:inline-flex;align-items:center;gap:5px;background:var(--orange-dim);border:1px solid var(--orange-glow);padding:5px 14px;border-radius:20px;font-size:12px;font-weight:700;color:var(--orange)}
+
+.wallet-hero{margin:0 16px 14px;background:linear-gradient(135deg,var(--blue),var(--blue-d),var(--blue-dd));border-radius:var(--r);padding:22px 20px;position:relative;overflow:hidden;box-shadow:0 8px 32px rgba(43,63,212,.4)}
+.wallet-hero::before{content:'';position:absolute;top:-50px;right:-50px;width:180px;height:180px;background:var(--orange-glow);border-radius:50%;filter:blur(60px)}
+.wallet-hero::after{content:'BFIT';position:absolute;bottom:-12px;right:14px;font-family:'Bebas Neue',sans-serif;font-size:80px;letter-spacing:4px;color:rgba(255,255,255,.04);line-height:1}
+.wh-lbl{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,.6);margin-bottom:4px}
+.wh-amt{font-family:'Bebas Neue',sans-serif;font-size:58px;line-height:1;letter-spacing:1px;position:relative;z-index:1}
+.wh-sub{font-size:13px;color:rgba(255,255,255,.6);margin-bottom:18px}
+.wh-acts{display:flex;gap:10px;position:relative;z-index:2}
+.btn-w{flex:1;padding:11px;background:var(--orange);color:#fff;border:none;border-radius:var(--rsm);font-family:'Outfit',sans-serif;font-weight:700;font-size:13px;cursor:pointer;transition:all .15s;box-shadow:0 4px 14px var(--orange-glow)}
+.btn-w:active{transform:scale(.96)}
+.btn-wg{flex:1;padding:11px;background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.2);border-radius:var(--rsm);font-family:'Outfit',sans-serif;font-weight:600;font-size:13px;cursor:pointer}
+
+.today-cls{margin:0 16px 12px;background:linear-gradient(135deg,var(--orange),var(--orange-d));border-radius:var(--r);padding:18px 20px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 6px 24px var(--orange-glow);cursor:pointer;transition:transform .15s}
+.today-cls:active{transform:scale(.98)}
+.tc-l .tl1{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,.7);margin-bottom:4px}
+.tc-l .tl2{font-family:'Bebas Neue',sans-serif;font-size:26px;letter-spacing:1px}
+.tc-l .tl3{font-size:12px;color:rgba(255,255,255,.8);margin-top:2px}
+.btn-dk{padding:10px 18px;background:rgba(0,0,0,.25);color:#fff;border:1px solid rgba(255,255,255,.2);border-radius:var(--rsm);font-family:'Outfit',sans-serif;font-weight:700;font-size:13px;cursor:pointer;flex-shrink:0}
+
+.partner-card{margin:0 16px 12px;background:var(--card);border:1px solid var(--card-b);border-radius:var(--r);padding:16px;display:flex;align-items:center;gap:14px;cursor:pointer;transition:border-color .15s}
+.partner-card:active{border-color:var(--orange)}
+.pc-av{width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,var(--blue-l),var(--blue-d));border:2.5px solid var(--orange);display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;box-shadow:0 0 14px var(--orange-glow)}
+.pc-i{flex:1}
+.pci1{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--gray)}
+.pci2{font-weight:700;font-size:16px;margin:3px 0}
+.pc-s{text-align:right;flex-shrink:0}
+.pcs1{font-family:'JetBrains Mono',monospace;font-size:14px;color:var(--orange);font-weight:700}
+.pcs2{font-size:11px;color:var(--gray);margin-top:3px}
+
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:0 16px;margin-bottom:12px}
+.stile{background:var(--card);border:1px solid var(--card-b);border-radius:var(--rsm);padding:12px 8px;text-align:center}
+.stile .sv{font-family:'Bebas Neue',sans-serif;font-size:26px;line-height:1}
+.stile .sl{font-size:9px;color:var(--gray);letter-spacing:1px;text-transform:uppercase;margin-top:3px}
+.stile .si{font-size:18px;margin-bottom:4px}
+
+/* WEARABLE */
+.wear-card{margin:0 16px 12px;background:var(--card);border:1px solid var(--card-b);border-radius:var(--r);padding:16px}
+.wc-top{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.wc-ico{font-size:28px;flex-shrink:0}
+.wc-info{flex:1}
+.wci1{font-weight:700;font-size:15px}
+.wci2{font-size:11px;color:var(--gray);margin-top:2px}
+.wc-live{display:flex;align-items:center;gap:5px;font-size:11px;font-weight:700;color:var(--green);flex-shrink:0}
+.ldot{width:7px;height:7px;background:var(--green);border-radius:50%;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.7)}}
+.wear-metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.wm{background:rgba(255,255,255,.05);border-radius:10px;padding:10px 6px;text-align:center}
+.wm-v{font-family:'JetBrains Mono',monospace;font-size:15px;font-weight:700}
+.wm-l{font-size:9px;color:var(--gray);text-transform:uppercase;letter-spacing:1px;margin-top:3px}
+
+/* DISCONNECTED WEARABLE */
+.wear-connect{margin:0 16px 12px;background:var(--card);border:1.5px dashed var(--gray2);border-radius:var(--r);padding:24px 20px;text-align:center;cursor:pointer;transition:border-color .15s}
+.wear-connect:active{border-color:var(--orange)}
+.wcon-ico{font-size:40px;margin-bottom:10px;opacity:.5}
+.wcon-t{font-weight:700;font-size:15px;margin-bottom:4px}
+.wcon-s{font-size:12px;color:var(--gray);margin-bottom:16px}
+.wcon-btns{display:flex;gap:10px}
+.wcon-btn{flex:1;padding:10px;border-radius:var(--rsm);font-family:'Outfit',sans-serif;font-weight:700;font-size:13px;cursor:pointer;transition:all .15s;border:none}
+.wcon-btn.garmin{background:var(--blue-dim);color:#8899ff;border:1px solid rgba(43,63,212,.3)}
+.wcon-btn.apple{background:rgba(255,255,255,.08);color:#fff;border:1px solid var(--card-b)}
+.wcon-btn:active{transform:scale(.96)}
+
+/* ══════ CLASES ══════ */
+.date-strip{display:flex;gap:8px;padding:4px 16px 14px;overflow-x:auto;scrollbar-width:none}
+.date-strip::-webkit-scrollbar{display:none}
+.dchip{display:flex;flex-direction:column;align-items:center;padding:10px 14px;border-radius:var(--rsm);background:var(--card);border:1px solid var(--card-b);cursor:pointer;flex-shrink:0;transition:all .15s;min-width:52px}
+.dchip.active{background:var(--blue);border-color:var(--blue-l);box-shadow:0 4px 16px rgba(43,63,212,.4)}
+.dchip.has-class::after{content:'';display:block;width:4px;height:4px;background:var(--orange);border-radius:50%;margin:4px auto 0}
+.dc1{font-size:9px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--gray)}
+.dc2{font-family:'JetBrains Mono',monospace;font-size:20px;font-weight:700;margin-top:2px}
+.dchip.active .dc1{color:rgba(255,255,255,.7)}
+
+.cwarn{margin:0 16px 12px;padding:12px 16px;background:rgba(245,114,10,.08);border:1px solid var(--orange-glow);border-radius:var(--rsm);display:flex;align-items:center;gap:10px}
+.cw-ico{font-size:20px;flex-shrink:0}
+.cw-t{font-size:13px;font-weight:700;color:var(--orange)}
+.cw-s{font-size:11px;color:var(--gray);margin-top:2px}
+
+.citem{margin:0 16px 10px;background:var(--card);border:1px solid var(--card-b);border-radius:var(--r);padding:16px;display:flex;align-items:center;gap:14px;cursor:pointer;transition:all .15s;position:relative;overflow:hidden}
+.citem:active{transform:scale(.99);background:rgba(255,255,255,.09)}
+.citem.reserved{border-color:var(--orange)}
+.citem.reserved::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--orange)}
+.citem.full{opacity:.6}
+.ci-time{background:var(--blue-dim);border-radius:10px;padding:10px 12px;text-align:center;min-width:58px;flex-shrink:0}
+.cit1{font-family:'Bebas Neue',sans-serif;font-size:20px;color:#8899ff;line-height:1}
+.cit2{font-size:9px;color:#8899ff;letter-spacing:1px}
+.ci-info{flex:1}
+.cin1{font-weight:700;font-size:15px}
+.cin2{display:flex;gap:10px;margin-top:5px}
+.cin2 span{font-size:11px;color:var(--gray)}
+.ci-right{display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex-shrink:0}
+
+/* ══════ HISTORIAL ══════ */
+.inbody-card{margin:0 16px 12px;background:linear-gradient(135deg,var(--blue-d),var(--blue-dd));border:1px solid rgba(43,63,212,.4);border-radius:var(--r);padding:16px;box-shadow:0 4px 20px rgba(43,63,212,.3)}
+.ib-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.ib-t{font-weight:700;font-size:15px}
+.ib-d{font-size:11px;color:var(--gray)}
+.ib-m{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.ibm{text-align:center;background:rgba(255,255,255,.07);border-radius:10px;padding:10px 6px}
+.ibm-v{font-family:'JetBrains Mono',monospace;font-size:14px;font-weight:700}
+.ibm-l{font-size:9px;color:var(--gray);text-transform:uppercase;letter-spacing:1px;margin-top:3px}
+
+.pr-item{margin:0 16px 8px;background:var(--card);border:1px solid var(--card-b);border-radius:var(--rsm);padding:14px 16px;display:flex;align-items:center;gap:12px;border-left:3px solid var(--orange);cursor:pointer;transition:all .15s}
+.pr-item:active{background:rgba(255,255,255,.09)}
+.pri{flex:1}
+.prn{font-weight:700;font-size:14px}
+.prd{font-size:11px;color:var(--gray);margin-top:2px}
+.prv{font-family:'JetBrains Mono',monospace;font-size:18px;font-weight:700;color:var(--orange)}
+
+.hist-item{margin:0 16px 8px;background:var(--card);border:1px solid var(--card-b);border-radius:var(--rsm);padding:14px 16px;display:flex;align-items:center;gap:12px}
+.hi-ico{font-size:24px;flex-shrink:0}
+.hi-i{flex:1}
+.hi-n{font-weight:600;font-size:14px}
+.hi-m{font-size:11px;color:var(--gray);margin-top:2px}
+.hi-chk{font-size:20px;color:var(--green);flex-shrink:0}
+
+/* ══════ RUNNING ══════ */
+.run-hero{margin:0 16px 12px;background:linear-gradient(135deg,var(--orange),var(--orange-d));border-radius:var(--r);padding:20px;position:relative;overflow:hidden;box-shadow:0 6px 24px var(--orange-glow)}
+.run-hero::after{content:'🏃';position:absolute;right:14px;bottom:-8px;font-size:80px;opacity:.12}
+.rh1{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,.7);margin-bottom:4px}
+.rh2{font-family:'Bebas Neue',sans-serif;font-size:30px;letter-spacing:1px}
+.rh3{font-size:13px;color:rgba(255,255,255,.8);margin-top:2px;margin-bottom:14px}
+.rh-bar{background:rgba(255,255,255,.2);border-radius:4px;height:8px;overflow:hidden;margin-bottom:10px}
+.rh-fill{height:100%;background:#fff;border-radius:4px;width:80%;transition:width .5s ease}
+.rh-stats{display:flex;gap:16px}
+.rhs{text-align:center}
+.rhs-v{font-family:'JetBrains Mono',monospace;font-size:18px;font-weight:700}
+.rhs-l{font-size:9px;letter-spacing:1px;text-transform:uppercase;color:rgba(255,255,255,.7)}
+
+.week-days{display:flex;gap:6px;padding:0 16px;margin-bottom:12px}
+.wd{flex:1;background:var(--card);border:1px solid var(--card-b);border-radius:10px;padding:10px 4px;text-align:center}
+.wd.done{background:rgba(34,217,138,.1);border-color:rgba(34,217,138,.25)}
+.wd.today{background:var(--orange-dim);border-color:var(--orange-glow)}
+.wd1{font-size:8px;text-transform:uppercase;letter-spacing:1px;color:var(--gray);margin-bottom:4px}
+.wd2{font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:700}
+.wd.done .wd2{color:var(--green)}
+.wd.today .wd2{color:var(--orange)}
+.wd3{font-size:12px;margin-top:4px}
+
+.today-run{margin:0 16px 10px;background:var(--card);border:1px solid var(--card-b);border-radius:var(--r);padding:16px}
+.tr-t{font-weight:700;font-size:15px;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.tr-m{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+.trm{background:rgba(255,255,255,.05);border-radius:10px;padding:12px 8px;text-align:center}
+.trm-v{font-family:'JetBrains Mono',monospace;font-size:18px;font-weight:700;color:var(--orange)}
+.trm-l{font-size:9px;color:var(--gray);text-transform:uppercase;letter-spacing:1px;margin-top:3px}
+.tr-d{font-size:13px;color:var(--gray);line-height:1.6}
+
+.last-run{margin:0 16px 10px;background:var(--card);border:1px solid rgba(34,217,138,.25);border-left:3px solid var(--green);border-radius:var(--r);padding:16px}
+.lr-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.lr-t{font-weight:700;font-size:14px}
+.lr-s{font-size:11px;color:var(--green);font-weight:600}
+.lr-m{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.lrm{background:rgba(255,255,255,.05);border-radius:8px;padding:8px 4px;text-align:center}
+.lrm-v{font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:700;color:var(--green)}
+.lrm-l{font-size:8px;color:var(--gray);text-transform:uppercase;letter-spacing:1px;margin-top:2px}
+
+/* ══════ WALLET ══════ */
+.plan-card{margin:0 16px 10px;background:var(--card);border:1px solid var(--card-b);border-radius:var(--r);padding:16px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;transition:all .15s}
+.plan-card:active{transform:scale(.98)}
+.plan-card.featured{background:linear-gradient(135deg,var(--blue),var(--blue-d));border-color:var(--blue-l);box-shadow:0 4px 20px rgba(43,63,212,.35)}
+.plan-card.autopay{border-color:var(--orange);background:linear-gradient(135deg,rgba(245,114,10,.07),var(--card))}
+.pb{display:inline-block;padding:2px 8px;border-radius:20px;font-size:9px;font-weight:700;letter-spacing:1px;text-transform:uppercase;margin-bottom:5px}
+.pb-pop{background:var(--orange);color:#fff}
+.pb-auto{background:var(--green);color:#000}
+.pl-n{font-weight:700;font-size:15px}
+.pl-d{font-size:11px;color:var(--gray);margin-top:2px}
+.pp-a{font-family:'Bebas Neue',sans-serif;font-size:30px;color:var(--orange);line-height:1}
+.plan-card.featured .pp-a{color:#fff}
+.pp-btn{display:block;margin-top:6px;padding:7px 18px;background:var(--orange);color:#fff;border:none;border-radius:8px;font-family:'Outfit',sans-serif;font-weight:700;font-size:12px;cursor:pointer;white-space:nowrap}
+
+.autopay-row{display:flex;align-items:center;justify-content:space-between;padding:14px 18px}
+.at-i .at1{font-weight:700;font-size:14px}
+.at-i .at2{font-size:11px;color:var(--gray);margin-top:2px}
+.toggle{width:46px;height:26px;background:var(--orange);border-radius:13px;position:relative;cursor:pointer;flex-shrink:0;transition:background .2s}
+.toggle::after{content:'';position:absolute;top:3px;right:3px;width:20px;height:20px;background:#fff;border-radius:50%;transition:all .2s;box-shadow:0 2px 4px rgba(0,0,0,.3)}
+.toggle.off{background:var(--gray2)}
+.toggle.off::after{right:auto;left:3px}
+
+.txn-item{display:flex;align-items:center;gap:12px;padding:13px 18px;border-bottom:1px solid var(--gray3)}
+.txn-item:last-child{border-bottom:none}
+.txn-ic{width:38px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0}
+.txn-ic.cr{background:rgba(34,217,138,.1)}
+.txn-ic.db{background:rgba(255,74,94,.08)}
+.txn-in{flex:1}
+.txn-n{font-size:14px;font-weight:500}
+.txn-d{font-size:11px;color:var(--gray);margin-top:2px}
+.txn-a{font-family:'JetBrains Mono',monospace;font-size:14px;font-weight:700;flex-shrink:0}
+.txn-a.cr{color:var(--green)}
+.txn-a.db{color:var(--red)}
+.autopay-mini{display:inline-flex;align-items:center;gap:5px;margin-top:6px;cursor:pointer;padding:4px 8px;border-radius:20px;background:var(--gray3);border:1px solid var(--card-b);transition:all .15s}
+.autopay-mini:hover{border-color:var(--orange-glow)}
+.ap-dot{width:8px;height:8px;border-radius:50%;background:var(--gray2);flex-shrink:0;transition:background .2s}
+.ap-dot.on{background:var(--orange)}
+.ap-lbl{font-size:10px;font-weight:700;color:var(--gray);letter-spacing:.5px}
+.autopay-mini.active .ap-lbl{color:var(--orange)}
+
+/* RECHARGE SHEET */
+.amount-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+.amt-btn{padding:14px 8px;background:var(--card);border:1px solid var(--card-b);border-radius:var(--rsm);font-family:'Bebas Neue',sans-serif;font-size:24px;color:#fff;text-align:center;cursor:pointer;transition:all .15s}
+.amt-btn.selected{background:var(--blue);border-color:var(--blue-l);box-shadow:0 3px 12px rgba(43,63,212,.4)}
+.amt-btn:active{transform:scale(.95)}
+.amt-sub{font-size:10px;color:var(--gray);font-family:'Outfit',sans-serif;letter-spacing:1px}
+.custom-input{width:100%;padding:14px 16px;background:var(--card);border:1px solid var(--card-b);border-radius:var(--rsm);color:#fff;font-family:'JetBrains Mono',monospace;font-size:18px;margin-bottom:16px;outline:none;text-align:center}
+.custom-input:focus{border-color:var(--orange)}
+
+/* CLASS DETAIL SHEET */
+.detail-time{font-family:'JetBrains Mono',monospace;font-size:40px;font-weight:700;color:var(--orange);line-height:1;margin-bottom:4px}
+.detail-info{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0}
+.di{background:var(--card);border:1px solid var(--card-b);border-radius:var(--rsm);padding:12px 14px}
+.di-l{font-size:10px;color:var(--gray);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:4px}
+.di-v{font-weight:700;font-size:15px}
+.spots-bar{background:rgba(255,255,255,.1);border-radius:4px;height:6px;margin-top:8px;overflow:hidden}
+.spots-fill{height:100%;background:var(--orange);border-radius:4px;transition:width .4s}
+
+/* WEARABLE CONNECT SHEET */
+.wdev{display:flex;align-items:center;gap:14px;padding:14px 0;border-bottom:1px solid var(--gray3);cursor:pointer;transition:all .15s}
+.wdev:last-child{border-bottom:none}
+.wdev:active{opacity:.7}
+.wdev-ico{width:48px;height:48px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0}
+.wdev-i{flex:1}
+.wdev-n{font-weight:700;font-size:15px}
+.wdev-s{font-size:12px;color:var(--gray);margin-top:2px}
+.wdev-arrow{font-size:18px;color:var(--gray);flex-shrink:0}
+
+/* CONNECTING ANIMATION */
+.connecting{text-align:center;padding:30px 0}
+.conn-spinner{width:60px;height:60px;border:3px solid var(--gray3);border-top-color:var(--orange);border-radius:50%;animation:spin 1s linear infinite;margin:0 auto 16px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.conn-t{font-weight:700;font-size:16px;margin-bottom:6px}
+.conn-s{font-size:13px;color:var(--gray)}
+.conn-steps{text-align:left;margin-top:20px}
+.cs{display:flex;align-items:center;gap:10px;padding:8px 0;font-size:13px;color:var(--gray)}
+.cs.done{color:var(--green)}
+.cs.active{color:#fff}
+.cs-dot{width:8px;height:8px;border-radius:50%;background:var(--gray2);flex-shrink:0}
+.cs.done .cs-dot{background:var(--green)}
+.cs.active .cs-dot{background:var(--orange);animation:pulse 1s infinite}
+
+/* CONFIRM SHEET */
+.confirm-ico{font-size:60px;text-align:center;margin-bottom:12px}
+.confirm-t{font-family:'Bebas Neue',sans-serif;font-size:30px;letter-spacing:1px;text-align:center;margin-bottom:6px}
+.confirm-s{font-size:14px;color:var(--gray);text-align:center;margin-bottom:24px;line-height:1.6}
+.confirm-detail{background:var(--card);border:1px solid var(--card-b);border-radius:var(--rsm);padding:14px 16px;margin-bottom:20px}
+.cd-row{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--gray3);font-size:13px}
+.cd-row:last-child{border-bottom:none;font-weight:700;font-size:15px;padding-top:10px}
+.cd-row span:first-child{color:var(--gray)}
+.cd-row span:last-child{font-family:'JetBrains Mono',monospace}
+</style>
+</head>
+<body>
+
+<div class="toast" id="toast"></div>
+
+<!-- ═══════════ OVERLAYS ═══════════ -->
+
+<!-- CLASS DETAIL -->
+<div class="overlay" id="ol-class" onclick="closeOverlay(this)">
+  <div class="sheet" onclick="event.stopPropagation()">
+    <div class="sheet-handle"></div>
+    <div id="class-detail-content"></div>
+  </div>
+</div>
+
+<!-- RECHARGE -->
+<div class="overlay" id="ol-recharge" onclick="closeOverlay(this)">
+  <div class="sheet" onclick="event.stopPropagation()">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title">Recargar Wallet</div>
+    <div class="sheet-sub">¿Cuánto deseas agregar?</div>
+    <div class="amount-grid">
+      <div class="amt-btn selected" onclick="selectAmt(this,52)">$52<div class="amt-sub">4 clases</div></div>
+      <div class="amt-btn" onclick="selectAmt(this,75)">$75<div class="amt-sub">6 clases</div></div>
+      <div class="amt-btn" onclick="selectAmt(this,94)">$94<div class="amt-sub">8 clases</div></div>
+      <div class="amt-btn" onclick="selectAmt(this,110)">$110<div class="amt-sub">10 clases</div></div>
+      <div class="amt-btn" onclick="selectAmt(this,158)">$158<div class="amt-sub">20 clases</div></div>
+      <div class="amt-btn" onclick="customAmt(this)">Otro<div class="amt-sub">Monto</div></div>
+    </div>
+    <input class="custom-input" id="custom-amt" placeholder="$0.00" type="number" style="display:none" oninput="setCustom(this.value)">
+    <div id="recharge-confirm">
+      <div id="sheet-autopay-row" style="display:none;align-items:center;justify-content:space-between;padding:12px 14px;background:var(--orange-dim);border:1px solid var(--orange-glow);border-radius:var(--rsm);margin-bottom:14px;">
+        <div>
+          <div style="font-weight:700;font-size:13px;">🔄 Activar AutoPay</div>
+          <div class="ap-plan-name" style="font-size:11px;color:var(--gray);margin-top:2px;"></div>
+        </div>
+        <div class="toggle off" id="sheet-autopay-toggle" onclick="this.classList.toggle('off');showToast(this.classList.contains('off')?'AutoPay desactivado':'🔄 AutoPay activado para este plan')"></div>
+      </div>
+      <div class="confirm-detail">
+        <div class="cd-row"><span>Monto</span><span id="rc-amt">$52.00</span></div>
+        <div class="cd-row"><span>Método</span><span>💳 Place to Pay</span></div>
+        <div class="cd-row"><span>Nuevo balance</span><span id="rc-new">$97.00</span></div>
+      </div>
+      <button class="btn-o" onclick="doRecharge()">Confirmar →</button>
+    </div>
+  </div>
+</div>
+
+<!-- WEARABLE CONNECT -->
+<div class="overlay" id="ol-wear" onclick="closeOverlay(this)">
+  <div class="sheet" onclick="event.stopPropagation()">
+    <div class="sheet-handle"></div>
+    <div id="wear-content">
+      <div class="sheet-title">Conectar Wearable</div>
+      <div class="sheet-sub">Selecciona tu dispositivo para sincronizar automáticamente</div>
+      <div class="wdev" onclick="startConnect('garmin')">
+        <div class="wdev-ico" style="background:rgba(43,63,212,.2)">⌚</div>
+        <div class="wdev-i"><div class="wdev-n">Garmin Connect</div><div class="wdev-s">Forerunner, Fenix, Venu y más</div></div>
+        <div class="wdev-arrow">›</div>
+      </div>
+      <div class="wdev" onclick="startConnect('apple')">
+        <div class="wdev-ico" style="background:rgba(255,255,255,.08)">🍎</div>
+        <div class="wdev-i"><div class="wdev-n">Apple Health</div><div class="wdev-s">Apple Watch, iPhone</div></div>
+        <div class="wdev-arrow">›</div>
+      </div>
+      <div class="wdev" onclick="startConnect('fitbit')">
+        <div class="wdev-ico" style="background:rgba(34,217,138,.1)">💚</div>
+        <div class="wdev-i"><div class="wdev-n">Fitbit</div><div class="wdev-s">Sense, Versa, Charge</div></div>
+        <div class="wdev-arrow">›</div>
+      </div>
+      <div class="wdev" onclick="startConnect('polar')">
+        <div class="wdev-ico" style="background:rgba(255,74,94,.1)">❤️</div>
+        <div class="wdev-i"><div class="wdev-n">Polar Flow</div><div class="wdev-s">Grit X, Vantage, Pacer</div></div>
+        <div class="wdev-arrow">›</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CONFIRM RESERVE -->
+<div class="overlay" id="ol-confirm" onclick="closeOverlay(this)">
+  <div class="sheet" onclick="event.stopPropagation()">
+    <div class="sheet-handle"></div>
+    <div id="confirm-content"></div>
+  </div>
+</div>
+
+<!-- SUCCESS SHEET -->
+<div class="overlay" id="ol-success" onclick="closeOverlay(this)">
+  <div class="sheet" onclick="event.stopPropagation()">
+    <div class="sheet-handle"></div>
+    <div class="confirm-ico">🎉</div>
+    <div class="confirm-t">¡Reservado!</div>
+    <div class="confirm-s" id="success-msg">Tu clase ha sido reservada exitosamente.</div>
+    <button class="btn-o" onclick="closeOverlay(document.getElementById('ol-success'))">Perfecto 💪</button>
+  </div>
+</div>
+
+<!-- APP -->
+<div class="app">
+  <div class="hdr">
+    <div class="logo">
+      <div class="logo-c">BFIT</div>
+      <div class="logo-t"><div class="lt1">BFIT</div><div class="lt2">Hyrox Training Club</div></div>
+    </div>
+    <div class="hdr-r">
+      <div class="notif-btn" onclick="showToast('No tienes notificaciones nuevas')">🔔<div class="notif-dot"></div></div>
+      <div class="ava">CL</div>
+    </div>
+  </div>
+
+  <div class="content" id="mainContent">
+
+    <!-- ══ HOME ══ -->
+    <div class="scr active" id="s-home">
+      <div class="greet">
+        <div class="g1">Buenos días,</div>
+        <div class="g2">Carlos López</div>
+        <div class="g3">🔥 12 días de racha</div>
+      </div>
+
+      <div class="wallet-hero">
+        <div class="wh-lbl">Tu Wallet</div>
+        <div class="wh-amt" id="home-balance">$45.00</div>
+        <div class="wh-sub" id="home-classes">3 clases disponibles</div>
+        <div class="wh-acts">
+          <button class="btn-w" onclick="openOverlay('ol-recharge')">+ Recargar</button>
+          <button class="btn-wg" onclick="goTo('wallet',document.querySelectorAll('.ni')[4])">Ver planes</button>
+        </div>
+      </div>
+
+      <div class="today-cls" onclick="openClass({time:'6:30',ampm:'AM',name:'Strength & Conditioning',coach:'Amaury',spots:12,total:12,status:'reserved'})">
+        <div class="tc-l">
+          <div class="tl1">Tu próxima clase</div>
+          <div class="tl2">Strength & Conditioning</div>
+          <div class="tl3">6:30 AM · Coach Amaury</div>
+        </div>
+        <button class="btn-dk">Ver →</button>
+      </div>
+
+      <div class="sec"><div class="sec-lbl">Compañero de estación</div><div class="sec-act">Clase de hoy</div></div>
+      <div class="partner-card" onclick="showToast('María Rivera — Estación 4 · 6:30 AM')">
+        <div class="pc-av">💪</div>
+        <div class="pc-i">
+          <div class="pci1">Asignado por tu coach</div>
+          <div class="pci2">María Rivera</div>
+          <div class="tag to">⚡ Advanced</div>
+        </div>
+        <div class="pc-s">
+          <div class="pcs1">EST-04</div>
+          <div class="pcs2">6:30 AM hoy</div>
+        </div>
+      </div>
+
+      <div class="sec"><div class="sec-lbl">Este mes</div><div class="sec-act">Ver todo</div></div>
+      <div class="stats-row">
+        <div class="stile"><div class="si">🏋️</div><div class="sv">18</div><div class="sl">Clases</div></div>
+        <div class="stile"><div class="si">🏃</div><div class="sv">26</div><div class="sl">Mi Run</div></div>
+        <div class="stile"><div class="si">🏆</div><div class="sv">3</div><div class="sl">PRs</div></div>
+        <div class="stile"><div class="si">🔥</div><div class="sv">12</div><div class="sl">Racha</div></div>
+      </div>
+
+      <div class="sec"><div class="sec-lbl">Wearable</div></div>
+      <div id="wear-section-home"></div>
+    </div>
+
+    <!-- ══ CLASES ══ -->
+    <div class="scr" id="s-clases">
+      <div class="stitle">
+        <h1>Reservar Clase</h1>
+        <p>Semana del 14 al 20 de julio</p>
+        <div style="display:flex;align-items:center;gap:10px;margin-top:10px;padding:12px 14px;background:var(--blue-dim);border:1px solid rgba(43,63,212,.3);border-radius:var(--rsm);">
+          <span style="font-size:20px">🎟️</span>
+          <div>
+            <div style="font-weight:700;font-size:14px">Clases disponibles: <span id="clases-disponibles" style="color:var(--orange)">3</span></div>
+            <div style="font-size:11px;color:var(--gray);margin-top:2px">Balance: <span id="clases-balance">$45.00</span> · $15 por clase</div>
+          </div>
+          <button onclick="openOverlay('ol-recharge')" style="margin-left:auto;padding:7px 14px;background:var(--orange);color:#fff;border:none;border-radius:8px;font-family:'Outfit',sans-serif;font-weight:700;font-size:12px;cursor:pointer;flex-shrink:0">+ Recargar</button>
+        </div>
+      </div>
+
+      <div class="date-strip">
+        <div class="dchip active has-class" onclick="selDay(this,'Lunes 14')"><div class="dc1">Lun</div><div class="dc2">14</div></div>
+        <div class="dchip has-class" onclick="selDay(this,'Martes 15')"><div class="dc1">Mar</div><div class="dc2">15</div></div>
+        <div class="dchip" onclick="selDay(this,'Miércoles 16')"><div class="dc1">Mié</div><div class="dc2">16</div></div>
+        <div class="dchip has-class" onclick="selDay(this,'Jueves 17')"><div class="dc1">Jue</div><div class="dc2">17</div></div>
+        <div class="dchip has-class" onclick="selDay(this,'Viernes 18')"><div class="dc1">Vie</div><div class="dc2">18</div></div>
+        <div class="dchip has-class" onclick="selDay(this,'Sábado 19')"><div class="dc1">Sáb</div><div class="dc2">19</div></div>
+      </div>
+
+      <div id="balance-warn" class="cwarn">
+        <div class="cw-ico">💰</div>
+        <div><div class="cw-t">Balance: <span id="warn-bal">$45.00</span></div><div class="cw-s">Necesitas balance para confirmar</div></div>
+      </div>
+
+      <div id="classes-list">
+        <div class="citem" onclick="openClass({time:'5:30',ampm:'AM',name:'Strength &amp; Conditioning',coach:'Rosi',spots:8,total:12,status:'open',key:'5:30 AM S&C Rosi'})">
+          <div class="ci-time"><div class="cit1">5:30</div><div class="cit2">AM</div></div>
+          <div class="ci-info"><div class="cin1">Strength &amp; Conditioning</div><div class="cin2"><span>👤 Rosi</span><span>👥 8/12</span></div></div>
+          <div class="ci-right"><div class="tag tg">Disponible</div><div style="font-size:10px;color:var(--orange);font-weight:700;margin-top:4px">Reservar →</div></div>
+        </div>
+        <div class="citem reserved" onclick="openClass({time:'6:30',ampm:'AM',name:'Strength & Conditioning',coach:'Amaury',spots:12,total:12,status:'reserved'})">
+          <div class="ci-time"><div class="cit1">6:30</div><div class="cit2">AM</div></div>
+          <div class="ci-info"><div class="cin1">Strength & Conditioning</div><div class="cin2"><span>👤 Amaury</span><span>👥 12/12</span></div></div>
+          <div class="ci-right"><div class="tag to">✓ Reservada</div></div>
+        </div>
+        <div class="citem" onclick="openClass({time:'7:30',ampm:'AM',name:'Strength &amp; Conditioning',coach:'Eduard',spots:11,total:12,status:'open',key:'7:30 AM S&C Eduard'})">
+          <div class="ci-time"><div class="cit1">7:30</div><div class="cit2">AM</div></div>
+          <div class="ci-info"><div class="cin1">Strength &amp; Conditioning</div><div class="cin2"><span>👤 Eduard</span><span>👥 11/12</span></div></div>
+          <div class="ci-right"><div class="tag tg">Disponible</div><div style="font-size:10px;color:var(--orange);font-weight:700;margin-top:4px">Reservar →</div></div>
+        </div>
+        <div class="citem full" onclick="openClass({time:'5:00',ampm:'PM',name:'Strength & Conditioning',coach:'Rosi',spots:12,total:12,status:'full'})">
+          <div class="ci-time"><div class="cit1">5:00</div><div class="cit2">PM</div></div>
+          <div class="ci-info"><div class="cin1">Strength & Conditioning</div><div class="cin2"><span>👤 Rosi</span><span>👥 12/12</span></div></div>
+          <div class="ci-right"><div class="tag tr">Lleno</div></div>
+        </div>
+        <div class="citem" onclick="openClass({time:'6:00',ampm:'PM',name:'Strength &amp; Conditioning',coach:'Amaury',spots:5,total:12,status:'open',key:'6:00 PM S&C Amaury'})">
+          <div class="ci-time"><div class="cit1">6:00</div><div class="cit2">PM</div></div>
+          <div class="ci-info"><div class="cin1">Strength &amp; Conditioning</div><div class="cin2"><span>👤 Amaury</span><span>👥 5/12</span></div></div>
+          <div class="ci-right"><div class="tag tg">Disponible</div><div style="font-size:10px;color:var(--orange);font-weight:700;margin-top:4px">Reservar →</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ HISTORIAL ══ -->
+    <div class="scr" id="s-historial">
+      <div class="stitle"><h1>Mi Historial</h1><p>Récords personales y progreso</p></div>
+
+      <!-- SEARCH BAR -->
+      <div style="padding:0 16px 14px">
+        <div style="position:relative">
+          <input id="movement-search" type="text" placeholder="🔍 Buscar movimiento... (ej: Deadlift)" 
+            style="width:100%;padding:13px 16px;background:var(--card);border:1px solid var(--card-b);border-radius:var(--rsm);color:#fff;font-family:'Outfit',sans-serif;font-size:14px;outline:none;transition:border-color .2s"
+            oninput="searchMovement(this.value)"
+            onfocus="this.style.borderColor='var(--orange)'"
+            onblur="this.style.borderColor='var(--card-b)'">
+        </div>
+        <div id="search-results" style="display:none;margin-top:10px"></div>
+      </div>
+
+      <div id="historial-main">
+      <div class="inbody-card">
+        <div class="ib-h"><div class="ib-t">📊 Prueba InBody</div><div class="ib-d">Jun 2025</div></div>
+        <div class="ib-m">
+          <div class="ibm"><div class="ibm-v">163<span style="font-size:9px">lb</span></div><div class="ibm-l">Peso</div></div>
+          <div class="ibm"><div class="ibm-v">75<span style="font-size:9px">lb</span></div><div class="ibm-l">Músculo</div></div>
+          <div class="ibm"><div class="ibm-v">16.4<span style="font-size:9px">%</span></div><div class="ibm-l">Grasa</div></div>
+          <div class="ibm"><div class="ibm-v" style="color:var(--green)">87</div><div class="ibm-l">Score</div></div>
+        </div>
+      </div>
+
+      <div class="sec"><div class="sec-lbl">Récords Personales</div><div class="sec-act">Ver todos</div></div>
+      <div class="pr-item" onclick="showPRDetail('Back Squat','297 lb','12 jul 2025','↑ PR anterior: 275 lb')">
+        <div class="pri"><div class="prn">Back Squat</div><div class="prd">12 jul 2025 · ↑ +22 lb</div></div>
+        <div class="prv">297 lb</div>
+      </div>
+      <div class="pr-item" onclick="showPRDetail('Deadlift','352 lb','5 jul 2025','↑ PR anterior: 330 lb')">
+        <div class="pri"><div class="prn">Deadlift</div><div class="prd">5 jul 2025 · ↑ +22 lb</div></div>
+        <div class="prv">352 lb</div>
+      </div>
+      <div class="pr-item" onclick="showPRDetail('5K Run','23:14','28 jun 2025','↑ PR anterior: 24:02')">
+        <div class="pri"><div class="prn">5K Run</div><div class="prd">28 jun 2025 · ↑ -48 seg</div></div>
+        <div class="prv">23:14</div>
+      </div>
+      <div class="pr-item" onclick="showPRDetail('Push Press','187 lb','20 jun 2025','↑ PR anterior: 176 lb')">
+        <div class="pri"><div class="prn">Push Press</div><div class="prd">20 jun 2025 · ↑ +11 lb</div></div>
+        <div class="prv">187 lb</div>
+      </div>
+      <div class="pr-item" onclick="showPRDetail('Row 500m','1:42','10 jun 2025','↑ PR anterior: 1:46')">
+        <div class="pri"><div class="prn">Row 500m</div><div class="prd">10 jun 2025 · ↑ -4 seg</div></div>
+        <div class="prv">1:42</div>
+      </div>
+
+      <div class="sec" style="margin-top:6px"><div class="sec-lbl">Clases recientes</div></div>
+      <div class="hist-item"><div class="hi-ico">🏋️</div><div class="hi-i"><div class="hi-n">Strength & Conditioning</div><div class="hi-m">Coach Amaury · Ayer 6:30 AM</div></div><div class="hi-chk">✅</div></div>
+      <div class="hist-item"><div class="hi-ico">🏃</div><div class="hi-i"><div class="hi-n">Hyrox Training</div><div class="hi-m">Coach Rosi · Jue 11 5:30 AM</div></div><div class="hi-chk">✅</div></div>
+      <div class="hist-item"><div class="hi-ico">🏋️</div><div class="hi-i"><div class="hi-n">Strength & Conditioning</div><div class="hi-m">Coach Eduard · Mié 10 7:30 AM</div></div><div class="hi-chk">✅</div></div>
+      </div><!-- /historial-main -->
+    </div>
+
+    <!-- ══ RUNNING ══ -->
+    <div class="scr" id="s-running">
+      <div class="stitle"><h1>Mi Plan Running</h1><p>Coach Rosi · Semana 8 de 16</p></div>
+
+      <div class="run-hero">
+        <div class="rh1">Progreso semanal</div>
+        <div class="rh2">Base Building — Semana 8</div>
+        <div class="rh3">18.1 mi de 21.1 mi completadas</div>
+        <div class="rh-bar"><div class="rh-fill" style="width:86%"></div></div>
+        <div class="rh-stats">
+          <div class="rhs"><div class="rhs-v">4/5</div><div class="rhs-l">Sesiones</div></div>
+          <div class="rhs"><div class="rhs-v">18.1</div><div class="rhs-l">Mi</div></div>
+          <div class="rhs"><div class="rhs-v">8:42</div><div class="rhs-l">Min/mi avg</div></div>
+        </div>
+      </div>
+
+      <div class="week-days">
+        <div class="wd done"><div class="wd1">LUN</div><div class="wd2">3.1mi</div><div class="wd3">✅</div></div>
+        <div class="wd done"><div class="wd1">MAR</div><div class="wd2">5mi</div><div class="wd3">✅</div></div>
+        <div class="wd done"><div class="wd1">MIÉ</div><div class="wd2">Rest</div><div class="wd3">✅</div></div>
+        <div class="wd done"><div class="wd1">JUE</div><div class="wd2">3.7mi</div><div class="wd3">✅</div></div>
+        <div class="wd today"><div class="wd1">HOY</div><div class="wd2">6.2mi</div><div class="wd3">⏳</div></div>
+        <div class="wd"><div class="wd1">SÁB</div><div class="wd2">9.3mi</div><div class="wd3" style="opacity:.3">○</div></div>
+      </div>
+
+      <div class="today-run">
+        <div class="tr-t">📋 Sesión de hoy — 6.2 mi <span class="tag to" style="font-size:10px">Pendiente</span></div>
+        <div class="tr-m">
+          <div class="trm"><div class="trm-v">6.2</div><div class="trm-l">Millas</div></div>
+          <div class="trm"><div class="trm-v">8:51</div><div class="trm-l">min/mi</div></div>
+          <div class="trm"><div class="trm-v">Z2</div><div class="trm-l">Zona</div></div>
+        </div>
+        <div class="tr-d">Run fácil en Zona 2. Mantén FC entre 130–145 bpm. Terreno plano. Hidratación cada 2 millas.</div>
+      </div>
+
+      <div class="sec"><div class="sec-lbl">Último run — Wearable</div></div>
+      <div id="run-wear-section"></div>
+
+      <div id="connect-run-btn" style="display:none;padding:0 16px 12px">
+        <button class="btn-ghost" onclick="openOverlay('ol-wear')">⌚ Conectar wearable para sincronizar</button>
+      </div>
+    </div>
+
+    <!-- ══ WALLET ══ -->
+    <div class="scr" id="s-wallet">
+      <div class="stitle"><h1>Mi Wallet</h1><p>Pagos procesados con Place to Pay</p></div>
+
+      <div class="wallet-hero">
+        <div class="wh-lbl">Balance disponible</div>
+        <div class="wh-amt" id="wallet-balance">$45.00</div>
+        <div class="wh-sub" id="wallet-classes">3 clases disponibles</div>
+        <div class="wh-acts">
+          <button class="btn-w" onclick="openOverlay('ol-recharge')">+ Recargar</button>
+          <button class="btn-wg" onclick="showToast('Próximamente: planes disponibles')">Ver planes</button>
+        </div>
+      </div>
+
+      <div class="sec"><div class="sec-lbl">AutoPay</div></div>
+      <div class="gcard">
+        <div class="autopay-row">
+          <div class="at-i"><div class="at1">🔄 Plan Automático Mensual</div><div class="at2">20 clases · $158 · se renueva el día 1</div></div>
+          <div class="toggle" id="autopay-toggle" onclick="toggleAutopay()"></div>
+        </div>
+      </div>
+
+      <div class="sec"><div class="sec-lbl">Paquetes de Clases</div></div>
+      <!-- 1 clase — sin autopay -->
+      <div class="plan-card" onclick="openRechargeWith(15,'1 clase')">
+        <div><div class="pl-n">1 clase</div><div class="pl-d">$15.00 por clase</div></div>
+        <div><div class="pp-a">$15</div><button class="pp-btn">Comprar</button></div>
+      </div>
+      <!-- 4+ clases — con autopay -->
+      <div class="plan-card" onclick="openRechargeWith(52,'4 clases',4)">
+        <div><div class="pl-n">4 clases</div><div class="pl-d">$13.00 por clase</div><div class="autopay-mini" id="ap-4"><span class="ap-dot off"></span><span class="ap-lbl">AutoPay</span></div></div>
+        <div style="text-align:right"><div class="pp-a">$52</div><button class="pp-btn">Comprar</button></div>
+      </div>
+      <div class="plan-card" onclick="openRechargeWith(75,'6 clases',6)">
+        <div><div class="pl-n">6 clases</div><div class="pl-d">$12.50 por clase</div><div class="autopay-mini" id="ap-6"><span class="ap-dot off"></span><span class="ap-lbl">AutoPay</span></div></div>
+        <div style="text-align:right"><div class="pp-a">$75</div><button class="pp-btn">Comprar</button></div>
+      </div>
+      <div class="plan-card" onclick="openRechargeWith(94,'8 clases',8)">
+        <div><div class="pl-n">8 clases</div><div class="pl-d">$11.75 por clase</div><div class="autopay-mini" id="ap-8"><span class="ap-dot off"></span><span class="ap-lbl">AutoPay</span></div></div>
+        <div style="text-align:right"><div class="pp-a">$94</div><button class="pp-btn">Comprar</button></div>
+      </div>
+      <div class="plan-card featured" onclick="openRechargeWith(110,'10 clases',10)">
+        <div><div class="pb pb-pop">Popular</div><div class="pl-n">10 clases</div><div class="pl-d">$11.00 por clase</div><div class="autopay-mini" id="ap-10"><span class="ap-dot off"></span><span class="ap-lbl">AutoPay</span></div></div>
+        <div style="text-align:right"><div class="pp-a" style="color:#fff">$110</div><button class="pp-btn">Comprar</button></div>
+      </div>
+      <div class="plan-card" onclick="openRechargeWith(126,'12 clases',12)">
+        <div><div class="pl-n">12 clases</div><div class="pl-d">$10.50 por clase</div><div class="autopay-mini" id="ap-12"><span class="ap-dot off"></span><span class="ap-lbl">AutoPay</span></div></div>
+        <div style="text-align:right"><div class="pp-a">$126</div><button class="pp-btn">Comprar</button></div>
+      </div>
+      <div class="plan-card" onclick="openRechargeWith(147,'16 clases',16)">
+        <div><div class="pl-n">16 clases</div><div class="pl-d">$9.19 por clase</div><div class="autopay-mini" id="ap-16"><span class="ap-dot off"></span><span class="ap-lbl">AutoPay</span></div></div>
+        <div style="text-align:right"><div class="pp-a">$147</div><button class="pp-btn">Comprar</button></div>
+      </div>
+      <div class="plan-card autopay" onclick="openRechargeWith(158,'20 clases',20)">
+        <div><div class="pb pb-auto">Mejor valor</div><div class="pl-n">20 clases</div><div class="pl-d">$7.90 por clase</div><div class="autopay-mini" id="ap-20"><span class="ap-dot off"></span><span class="ap-lbl">AutoPay</span></div></div>
+        <div style="text-align:right"><div class="pp-a">$158</div><button class="pp-btn">Comprar</button></div>
+      </div>
+
+      <div class="sec" style="margin-top:4px"><div class="sec-lbl">Transacciones</div></div>
+      <div class="gcard" id="txn-list">
+        <div class="txn-item"><div class="txn-ic cr">💳</div><div class="txn-in"><div class="txn-n">Recarga wallet</div><div class="txn-d">14 jul · Place to Pay</div></div><div class="txn-a cr">+$60.00</div></div>
+        <div class="txn-item"><div class="txn-ic db">🏋️</div><div class="txn-in"><div class="txn-n">S&C 6:30am · Reserva</div><div class="txn-d">14 jul · Débito automático</div></div><div class="txn-a db">-$15.00</div></div>
+        <div class="txn-item"><div class="txn-ic db">🏃</div><div class="txn-in"><div class="txn-n">Hyrox Training 5:30am</div><div class="txn-d">11 jul · Débito automático</div></div><div class="txn-a db">-$15.00</div></div>
+        <div class="txn-item"><div class="txn-ic db">🏋️</div><div class="txn-in"><div class="txn-n">S&C 6:00pm · Reserva</div><div class="txn-d">10 jul · Débito automático</div></div><div class="txn-a db">-$15.00</div></div>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+
+  <!-- BOTTOM NAV -->
+  <div class="bnav">
+    <div class="ni active" onclick="goTo('home',this)"><div class="ico">🏠</div><div class="lbl">Inicio</div></div>
+    <div class="ni" onclick="goTo('clases',this)"><div class="ico">📅</div><div class="lbl">Clases</div></div>
+    <div class="ni" onclick="goTo('historial',this)"><div class="ico">🏆</div><div class="lbl">Historial</div></div>
+    <div class="ni" onclick="goTo('running',this)"><div class="ico">🏃</div><div class="lbl">Running</div></div>
+    <div class="ni" onclick="goTo('wallet',this)"><div class="ico">💰</div><div class="lbl">Wallet</div></div>
+  </div>
+</div><!-- /app -->
+
+<script>
+// ── STATE ──
+let balance = 45;
+let classes = 3;
+let wearable = null; // null = not connected
+let selectedAmt = 52;
+let reservedClasses = new Set(['6:30 AM S&C']);
+let autopayOn = true;
+
+// ── NAV ──
+function goTo(id, el) {
+  document.querySelectorAll('.scr').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.ni').forEach(n => n.classList.remove('active'));
+  document.getElementById('s-' + id).classList.add('active');
+  if(el) el.classList.add('active');
+  document.getElementById('mainContent').scrollTop = 0;
+  if(id === 'home') renderWearHome();
+  if(id === 'running') renderRunWear();
+}
+
+// ── OVERLAYS ──
+function openOverlay(id) {
+  document.getElementById(id).classList.add('show');
+}
+function closeOverlay(el) {
+  el.classList.remove('show');
+}
+
+// ── TOAST ──
+function showToast(msg, duration=2200) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), duration);
+}
+
+// ── BALANCE UI ──
+function updateBalanceUI() {
+  const fmt = '$' + balance.toFixed(2);
+  const cls = Math.floor(balance / 15);
+  ['home-balance','wallet-balance'].forEach(id => {
+    const el = document.getElementById(id);
+    if(el) el.textContent = fmt;
+  });
+  ['home-classes','wallet-classes'].forEach(id => {
+    const el = document.getElementById(id);
+    if(el) el.textContent = cls + ' clase' + (cls===1?'':'s') + ' disponible' + (cls===1?'':'s');
+  });
+  const wb = document.getElementById('warn-bal');
+  if(wb) wb.textContent = fmt;
+  const cd = document.getElementById('clases-disponibles');
+  if(cd) cd.textContent = cls;
+  const cb = document.getElementById('clases-balance');
+  if(cb) cb.textContent = fmt;
+}
+
+// ── DATE SELECT ──
+function selDay(el, label) {
+  document.querySelectorAll('.dchip').forEach(d => d.classList.remove('active'));
+  el.classList.add('active');
+  showToast('📅 ' + label);
+}
+
+// ── CLASS DETAIL ──
+let pendingClass = null;
+function openClass(cls) {
+  pendingClass = cls;
+  const key = cls.time + ' ' + cls.ampm + ' ' + cls.name;
+  const reserved = reservedClasses.has(key);
+  const pct = Math.round((cls.spots / cls.total) * 100);
+  let btn = '';
+  if(cls.status === 'full') btn = `<button class="btn-ghost" style="opacity:.5;cursor:default">Clase llena</button>`;
+  else if(reserved || cls.status === 'reserved') btn = `<button class="btn-ghost" onclick="cancelClass('${key}')">Cancelar reservación</button>`;
+  else if(balance <= 0) btn = `<button class="btn-o" style="opacity:.5" onclick="showToast('❌ Sin balance. Recarga tu wallet.');closeOverlay(document.getElementById('ol-class'))">Sin balance — Recargar</button>`;
+  else btn = `<button class="btn-o" onclick="confirmReserve('${key}','${cls.time} ${cls.ampm}','${cls.name}','${cls.coach}')">Reservar — $15.00 →</button>`;
+
+  document.getElementById('class-detail-content').innerHTML = `
+    <div class="detail-time">${cls.time} <span style="font-size:22px;color:var(--gray)">${cls.ampm}</span></div>
+    <div style="font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:1px;margin-bottom:4px">${cls.name}</div>
+    <div class="detail-info">
+      <div class="di"><div class="di-l">Coach</div><div class="di-v">👤 ${cls.coach}</div></div>
+      <div class="di"><div class="di-l">Duración</div><div class="di-v">⏱ 45 min</div></div>
+      <div class="di"><div class="di-l">Spots</div><div class="di-v">${cls.spots}/${cls.total} ocupados</div><div class="spots-bar"><div class="spots-fill" style="width:${pct}%"></div></div></div>
+      <div class="di"><div class="di-l">Costo</div><div class="di-v" style="color:var(--orange)">$15.00</div></div>
+    </div>
+    ${reserved||cls.status==='reserved'?'<div class="tag to" style="margin-bottom:14px;font-size:13px">✓ Ya tienes esta clase reservada</div>':''}
+    ${btn}
+  `;
+  openOverlay('ol-class');
+}
+
+function confirmReserve(key, time, name, coach) {
+  closeOverlay(document.getElementById('ol-class'));
+  document.getElementById('confirm-content').innerHTML = `
+    <div class="confirm-ico">🏋️</div>
+    <div class="confirm-t">Confirmar Reserva</div>
+    <div class="confirm-s">¿Confirmas tu reservación para esta clase?</div>
+    <div class="confirm-detail">
+      <div class="cd-row"><span>Clase</span><span>${name}</span></div>
+      <div class="cd-row"><span>Coach</span><span>${coach}</span></div>
+      <div class="cd-row"><span>Hora</span><span>${time}</span></div>
+      <div class="cd-row"><span>Costo</span><span>$15.00</span></div>
+      <div class="cd-row"><span>Balance luego</span><span>$${(balance-15).toFixed(2)}</span></div>
+    </div>
+    <button class="btn-o" onclick="doReserve('${key}','${time}','${name}','${coach}')">Confirmar reservación →</button>
+    <div style="height:10px"></div>
+    <button class="btn-ghost" onclick="closeOverlay(document.getElementById('ol-confirm'))">Cancelar</button>
+  `;
+  openOverlay('ol-confirm');
+}
+
+function doReserve(key, time, name, coach) {
+  balance -= 15;
+  classes = Math.floor(balance / 15);
+  reservedClasses.add(key);
+  updateBalanceUI();
+  closeOverlay(document.getElementById('ol-confirm'));
+  // Add txn
+  const list = document.getElementById('txn-list');
+  const now = new Date();
+  const newTxn = document.createElement('div');
+  newTxn.className = 'txn-item';
+  newTxn.innerHTML = `<div class="txn-ic db">🏋️</div><div class="txn-in"><div class="txn-n">${name} ${time}</div><div class="txn-d">Hoy · Débito automático</div></div><div class="txn-a db">-$15.00</div>`;
+  list.insertBefore(newTxn, list.firstChild);
+  document.getElementById('success-msg').textContent = `${name} con Coach ${coach} a las ${time} ha sido reservada. Se descontaron $15.00 de tu wallet.`;
+  openOverlay('ol-success');
+}
+
+function cancelClass(key) {
+  reservedClasses.delete(key);
+  balance += 15;
+  updateBalanceUI();
+  closeOverlay(document.getElementById('ol-class'));
+  showToast('✅ Clase cancelada · $15.00 devueltos');
+}
+
+// ── RECHARGE ──
+function selectAmt(el, amt) {
+  document.querySelectorAll('.amt-btn').forEach(b => b.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedAmt = amt;
+  document.getElementById('custom-amt').style.display = 'none';
+  document.getElementById('recharge-confirm').style.display = 'block';
+  updateRechargeUI(amt);
+}
+function customAmt(el) {
+  document.querySelectorAll('.amt-btn').forEach(b => b.classList.remove('selected'));
+  el.classList.add('selected');
+  document.getElementById('custom-amt').style.display = 'block';
+  document.getElementById('custom-amt').focus();
+}
+function setCustom(val) {
+  const amt = parseFloat(val) || 0;
+  selectedAmt = amt;
+  updateRechargeUI(amt);
+}
+function updateRechargeUI(amt) {
+  document.getElementById('rc-amt').textContent = '$' + amt.toFixed(2);
+  document.getElementById('rc-new').textContent = '$' + (balance + amt).toFixed(2);
+}
+function doRecharge() {
+  if(selectedAmt <= 0) { showToast('⚠️ Ingresa un monto válido'); return; }
+  balance += selectedAmt;
+  updateBalanceUI();
+  closeOverlay(document.getElementById('ol-recharge'));
+  // Add txn
+  const list = document.getElementById('txn-list');
+  const newTxn = document.createElement('div');
+  newTxn.className = 'txn-item';
+  newTxn.innerHTML = `<div class="txn-ic cr">💳</div><div class="txn-in"><div class="txn-n">Recarga wallet</div><div class="txn-d">Hoy · Place to Pay</div></div><div class="txn-a cr">+$${selectedAmt.toFixed(2)}</div>`;
+  list.insertBefore(newTxn, list.firstChild);
+  showToast('✅ $' + selectedAmt.toFixed(2) + ' agregados a tu wallet');
+}
+function openRechargeWith(amt, label, planClases) {
+  selectedAmt = amt;
+  document.querySelectorAll('.amt-btn').forEach((b,i) => {
+    const vals = [52,75,94,110,158];
+    b.classList.toggle('selected', vals[i] === amt);
+  });
+  document.getElementById('custom-amt').style.display = 'none';
+  document.getElementById('recharge-confirm').style.display = 'block';
+  updateRechargeUI(amt);
+  // Show autopay option in sheet if plan has autopay
+  const apRow = document.getElementById('sheet-autopay-row');
+  if(planClases && planClases > 1) {
+    apRow.style.display = 'flex';
+    apRow.querySelector('.ap-plan-name').textContent = label + ' · $' + amt + '/mes';
+  } else {
+    apRow.style.display = 'none';
+  }
+  openOverlay('ol-recharge');
+}
+
+// ── AUTOPAY ──
+function toggleAutopay() {
+  autopayOn = !autopayOn;
+  const t = document.getElementById('autopay-toggle');
+  t.classList.toggle('off', !autopayOn);
+  showToast(autopayOn ? '🔄 AutoPay activado' : '⏸ AutoPay pausado');
+}
+
+// ── WEARABLE ──
+function renderWearHome() {
+  const el = document.getElementById('wear-section-home');
+  if(wearable) {
+    el.innerHTML = `
+      <div class="wear-card">
+        <div class="wc-top">
+          <div class="wc-ico">${wearable.icon}</div>
+          <div class="wc-info"><div class="wci1">${wearable.name}</div><div class="wci2">Último sync: hace 3 min</div></div>
+          <div class="wc-live"><div class="ldot"></div>Live</div>
+        </div>
+        <div class="wear-metrics">
+          <div class="wm"><div class="wm-v">72</div><div class="wm-l">BPM</div></div>
+          <div class="wm"><div class="wm-v">8.4k</div><div class="wm-l">Pasos</div></div>
+          <div class="wm"><div class="wm-v">7h12m</div><div class="wm-l">Sueño</div></div>
+          <div class="wm"><div class="wm-v">487</div><div class="wm-l">Cal</div></div>
+        </div>
+      </div>`;
+  } else {
+    el.innerHTML = `
+      <div class="wear-connect" onclick="openOverlay('ol-wear')">
+        <div class="wcon-ico">⌚</div>
+        <div class="wcon-t">Conecta tu wearable</div>
+        <div class="wcon-s">Garmin, Apple Watch, Fitbit y más</div>
+        <div class="wcon-btns">
+          <button class="wcon-btn garmin" onclick="event.stopPropagation();startConnect('garmin')">⌚ Garmin</button>
+          <button class="wcon-btn apple" onclick="event.stopPropagation();startConnect('apple')">🍎 Apple Health</button>
+        </div>
+      </div>`;
+  }
+}
+
+function renderRunWear() {
+  const el = document.getElementById('run-wear-section');
+  const btn = document.getElementById('connect-run-btn');
+  if(wearable) {
+    btn.style.display = 'none';
+    el.innerHTML = `
+      <div class="last-run">
+        <div class="lr-h">
+          <div class="lr-t">Jue 11 · 3.7mi ✓</div>
+          <div class="lr-s">${wearable.icon} ${wearable.short} sync</div>
+        </div>
+        <div class="lr-m">
+          <div class="lrm"><div class="lrm-v">3.8mi</div><div class="lrm-l">Dist</div></div>
+          <div class="lrm"><div class="lrm-v">8:34</div><div class="lrm-l">Pace</div></div>
+          <div class="lrm"><div class="lrm-v">142</div><div class="lrm-l">BPM</div></div>
+          <div class="lrm"><div class="lrm-v">487</div><div class="lrm-l">Cal</div></div>
+        </div>
+      </div>`;
+  } else {
+    el.innerHTML = '';
+    btn.style.display = 'block';
+  }
+}
+
+function startConnect(type) {
+  const devices = {
+    garmin: {name:'Garmin Connect', icon:'⌚', short:'Garmin', steps:['Conectando con Garmin Connect...','Autorizando permisos de actividad...','Importando historial de runs...','Sincronizando datos en tiempo real...']},
+    apple: {name:'Apple Health', icon:'🍎', short:'Apple', steps:['Solicitando acceso a Apple Health...','Verificando permisos de actividad...','Importando datos del Apple Watch...','Sincronizando datos en tiempo real...']},
+    fitbit: {name:'Fitbit', icon:'💚', short:'Fitbit', steps:['Conectando con Fitbit...','Autorizando cuenta...','Importando actividades...','Sincronizando datos...']},
+    polar: {name:'Polar Flow', icon:'❤️', short:'Polar', steps:['Conectando con Polar Flow...','Autorizando sesión...','Importando actividades...','Sincronizando datos...']}
+  };
+  const dev = devices[type];
+  const wearEl = document.getElementById('wear-content');
+  wearEl.innerHTML = `
+    <div class="connecting">
+      <div class="conn-spinner"></div>
+      <div class="conn-t">Conectando con ${dev.name}</div>
+      <div class="conn-s">Autoriza el acceso en tu dispositivo</div>
+      <div class="conn-steps" id="steps">
+        ${dev.steps.map((s,i)=>`<div class="cs ${i===0?'active':''}" id="step-${i}"><div class="cs-dot"></div>${s}</div>`).join('')}
+      </div>
+    </div>`;
+  // animate steps
+  let step = 0;
+  const interval = setInterval(() => {
+    const cur = document.getElementById('step-'+step);
+    if(cur) { cur.classList.remove('active'); cur.classList.add('done'); cur.querySelector('.cs-dot').textContent=''; }
+    step++;
+    if(step < dev.steps.length) {
+      const next = document.getElementById('step-'+step);
+      if(next) next.classList.add('active');
+    } else {
+      clearInterval(interval);
+      wearable = dev;
+      setTimeout(() => {
+        closeOverlay(document.getElementById('ol-wear'));
+        renderWearHome();
+        renderRunWear();
+        setTimeout(() => resetWearSheet(), 500);
+        showToast('✅ ' + dev.name + ' conectado');
+      }, 600);
+    }
+  }, 900);
+}
+
+function resetWearSheet() {
+  document.getElementById('wear-content').innerHTML = `
+    <div class="sheet-title">Conectar Wearable</div>
+    <div class="sheet-sub">Selecciona tu dispositivo para sincronizar automáticamente</div>
+    <div class="wdev" onclick="startConnect('garmin')"><div class="wdev-ico" style="background:rgba(43,63,212,.2)">⌚</div><div class="wdev-i"><div class="wdev-n">Garmin Connect</div><div class="wdev-s">Forerunner, Fenix, Venu y más</div></div><div class="wdev-arrow">›</div></div>
+    <div class="wdev" onclick="startConnect('apple')"><div class="wdev-ico" style="background:rgba(255,255,255,.08)">🍎</div><div class="wdev-i"><div class="wdev-n">Apple Health</div><div class="wdev-s">Apple Watch, iPhone</div></div><div class="wdev-arrow">›</div></div>
+    <div class="wdev" onclick="startConnect('fitbit')"><div class="wdev-ico" style="background:rgba(34,217,138,.1)">💚</div><div class="wdev-i"><div class="wdev-n">Fitbit</div><div class="wdev-s">Sense, Versa, Charge</div></div><div class="wdev-arrow">›</div></div>
+    <div class="wdev" onclick="startConnect('polar')"><div class="wdev-ico" style="background:rgba(255,74,94,.1)">❤️</div><div class="wdev-i"><div class="wdev-n">Polar Flow</div><div class="wdev-s">Grit X, Vantage, Pacer</div></div><div class="wdev-arrow">›</div></div>`;
+}
+
+// ── PR DETAIL ──
+function showPRDetail(name, val, date, note) {
+  document.getElementById('confirm-content').innerHTML = `
+    <div class="confirm-ico">🏆</div>
+    <div class="confirm-t">${name}</div>
+    <div class="confirm-detail">
+      <div class="cd-row"><span>Récord personal</span><span style="color:var(--orange);font-size:18px">${val}</span></div>
+      <div class="cd-row"><span>Fecha</span><span>${date}</span></div>
+      <div class="cd-row"><span>Progreso</span><span style="color:var(--green)">${note}</span></div>
+    </div>
+    <button class="btn-o" onclick="closeOverlay(document.getElementById('ol-confirm'))">Cerrar</button>
+  `;
+  openOverlay('ol-confirm');
+}
+
+// ── MOVEMENT SEARCH DATA ──
+const movementHistory = {
+  'deadlift': [
+    {date:'5 jul 2025', val:'352 lb', pr:true},
+    {date:'14 jun 2025', val:'341 lb', pr:false},
+    {date:'2 jun 2025', val:'330 lb', pr:false},
+    {date:'18 may 2025', val:'319 lb', pr:false},
+    {date:'5 may 2025', val:'308 lb', pr:false},
+    {date:'20 abr 2025', val:'297 lb', pr:false},
+  ],
+  'back squat': [
+    {date:'12 jul 2025', val:'297 lb', pr:true},
+    {date:'20 jun 2025', val:'275 lb', pr:false},
+    {date:'5 jun 2025', val:'264 lb', pr:false},
+    {date:'22 may 2025', val:'253 lb', pr:false},
+    {date:'8 may 2025', val:'242 lb', pr:false},
+  ],
+  'squat': [
+    {date:'12 jul 2025', val:'297 lb', pr:true},
+    {date:'20 jun 2025', val:'275 lb', pr:false},
+    {date:'5 jun 2025', val:'264 lb', pr:false},
+  ],
+  'push press': [
+    {date:'20 jun 2025', val:'187 lb', pr:true},
+    {date:'8 jun 2025', val:'176 lb', pr:false},
+    {date:'25 may 2025', val:'165 lb', pr:false},
+    {date:'10 may 2025', val:'154 lb', pr:false},
+  ],
+  'bench press': [
+    {date:'8 jul 2025', val:'220 lb', pr:true},
+    {date:'25 jun 2025', val:'209 lb', pr:false},
+    {date:'10 jun 2025', val:'198 lb', pr:false},
+    {date:'28 may 2025', val:'187 lb', pr:false},
+  ],
+  'row': [
+    {date:'10 jun 2025', val:'1:42', pr:true},
+    {date:'28 may 2025', val:'1:46', pr:false},
+    {date:'14 may 2025', val:'1:51', pr:false},
+  ],
+  '5k': [
+    {date:'28 jun 2025', val:'23:14', pr:true},
+    {date:'14 jun 2025', val:'24:02', pr:false},
+    {date:'31 may 2025', val:'24:48', pr:false},
+    {date:'17 may 2025', val:'25:30', pr:false},
+  ],
+  'run': [
+    {date:'28 jun 2025', val:'23:14 (5K)', pr:true},
+    {date:'14 jun 2025', val:'24:02 (5K)', pr:false},
+  ],
+  'clean': [
+    {date:'3 jul 2025', val:'176 lb', pr:true},
+    {date:'19 jun 2025', val:'165 lb', pr:false},
+    {date:'5 jun 2025', val:'154 lb', pr:false},
+  ],
+  'thruster': [
+    {date:'30 jun 2025', val:'132 lb', pr:true},
+    {date:'16 jun 2025', val:'121 lb', pr:false},
+    {date:'2 jun 2025', val:'110 lb', pr:false},
+  ],
+  'burpee': [
+    {date:'1 jul 2025', val:'42 reps/min', pr:true},
+    {date:'17 jun 2025', val:'38 reps/min', pr:false},
+  ],
+  'pull up': [
+    {date:'7 jul 2025', val:'22 reps', pr:true},
+    {date:'23 jun 2025', val:'18 reps', pr:false},
+    {date:'9 jun 2025', val:'15 reps', pr:false},
+  ],
+  'pullup': [
+    {date:'7 jul 2025', val:'22 reps', pr:true},
+    {date:'23 jun 2025', val:'18 reps', pr:false},
+  ],
+};
+
+function searchMovement(query) {
+  const resultsEl = document.getElementById('search-results');
+  const mainEl = document.getElementById('historial-main');
+  const q = query.trim().toLowerCase();
+  if(q.length < 2) {
+    resultsEl.style.display = 'none';
+    mainEl.style.display = 'block';
+    return;
+  }
+  // find matching movements
+  const matches = Object.keys(movementHistory).filter(k => k.includes(q));
+  if(matches.length === 0) {
+    resultsEl.style.display = 'block';
+    mainEl.style.display = 'none';
+    resultsEl.innerHTML = `<div style="text-align:center;padding:24px 0;color:var(--gray)"><div style="font-size:32px;margin-bottom:8px">🤷</div><div style="font-size:14px;font-weight:600">No encontramos "${query}"</div><div style="font-size:12px;margin-top:4px">Prueba: Deadlift, Squat, Push Press, Row, 5K...</div></div>`;
+    return;
+  }
+  mainEl.style.display = 'none';
+  resultsEl.style.display = 'block';
+  let html = '';
+  matches.forEach(key => {
+    const data = movementHistory[key];
+    const prEntry = data.find(d => d.pr);
+    const name = key.split(' ').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
+    // mini chart bars
+    const maxVal = data.length;
+    const bars = data.slice().reverse().map((d,i) => {
+      const h = Math.round(20 + (i / (data.length-1||1)) * 44);
+      return `<div style="display:flex;flex-direction:column;align-items:center;gap:3px;flex:1">
+        <div style="width:100%;height:${h}px;background:${d.pr?'var(--orange)':'var(--blue)'};border-radius:4px 4px 0 0;opacity:${d.pr?1:0.5+i*0.1};transition:all .3s"></div>
+        <div style="font-size:8px;color:var(--gray);text-align:center;line-height:1.2">${d.date.split(' ')[0]+' '+d.date.split(' ')[1]}</div>
+      </div>`;
+    }).join('');
+    html += `
+    <div style="margin-bottom:14px;background:var(--card);border:1px solid var(--card-b);border-radius:var(--r);overflow:hidden">
+      <div style="padding:14px 16px 10px;display:flex;justify-content:space-between;align-items:center">
+        <div>
+          <div style="font-weight:700;font-size:16px">${name}</div>
+          ${prEntry?`<div style="font-size:11px;color:var(--orange);margin-top:2px">🏆 PR: ${prEntry.val} · ${prEntry.date}</div>`:''}
+        </div>
+        <div style="font-family:'JetBrains Mono',monospace;font-size:22px;font-weight:700;color:var(--orange)">${prEntry?prEntry.val:data[0].val}</div>
+      </div>
+      <!-- mini chart -->
+      <div style="padding:0 16px 10px;display:flex;align-items:flex-end;gap:4px;height:80px">${bars}</div>
+      <!-- history list -->
+      <div>
+        ${data.map(d => `
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 16px;border-top:1px solid var(--gray3)">
+          <div style="font-size:13px;color:var(--gray)">${d.date}</div>
+          <div style="display:flex;align-items:center;gap:8px">
+            <div style="font-family:'JetBrains Mono',monospace;font-size:14px;font-weight:700">${d.val}</div>
+            ${d.pr?'<div class="tag to" style="font-size:9px">PR 🏆</div>':''}
+          </div>
+        </div>`).join('')}
+      </div>
+    </div>`;
+  });
+  resultsEl.innerHTML = html;
+}
+
+// ── iOS SAFARI TOUCH FIX ──
+// En iOS, los onclick sobre <div> a veces no disparan de forma fiable.
+// Esto fuerza que cualquier toque sobre un elemento con onclick (o .ni)
+// se trate como un click real, sin tener que tocar los 75 handlers.
+(function(){
+  document.body.style.cursor = 'pointer'; // hint global para WebKit
+  document.addEventListener('touchend', function(e){
+    var t = e.target;
+    while(t && t !== document.body){
+      if(t.getAttribute && (t.getAttribute('onclick') || t.classList.contains('ni'))){
+        // dejar que el navegador maneje botones/inputs nativos normalmente
+        if(t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT') return;
+        e.preventDefault();
+        t.click();
+        return;
+      }
+      t = t.parentNode;
+    }
+  }, {passive:false});
+})();
+
+// ── INIT (con captura de errores visible) ──
+try {
+  renderWearHome();
+  renderRunWear();
+  updateBalanceUI();
+} catch(err) {
+  // Si algo falla al arrancar, mostrarlo en pantalla en vez de morir en silencio
+  var box = document.createElement('div');
+  box.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:99999;background:#ff4a5e;color:#fff;padding:14px;font:13px/1.4 monospace;white-space:pre-wrap';
+  box.textContent = 'Error al iniciar: ' + (err && err.message ? err.message : err);
+  document.body.appendChild(box);
+}
+</script>
+</body>
+</html>
